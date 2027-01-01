@@ -26,7 +26,7 @@ function idOf(value: unknown): string | number | undefined {
 
 interface Line { item: string; quantity: number; amount?: number }
 interface Entry { amount: number; lines?: Line[] | null }
-interface Item { id: string; quantity: number }
+interface Item { id: string; quantity: number; product?: unknown; variant?: unknown }
 function checked(value: unknown, code: Code, minimum = 0): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) throw new RefundError(code)
   return value
@@ -47,7 +47,8 @@ function totals(entries: Entry[]) {
   return { amount, items }
 }
 
-export function ledger(orders: string, refunds: string, users: string, status: string) {
+export function ledger(orders: string, refunds: string, users: string, status: string,
+  fields = { product: false, variant: false }) {
   async function records(req: PayloadRequest, id: string | number) {
     const result = await req.payload.find({ collection: refunds, req, depth: 0, pagination: false, limit: 0,
       overrideAccess: true, where: { order: { equals: id } }, select: { amount: true, lines: true } })
@@ -71,6 +72,7 @@ export function ledger(orders: string, refunds: string, users: string, status: s
     const seen = new Set<string>()
     let subtotal = 0
     if (data.lines != null && !Array.isArray(data.lines)) throw new RefundError('InvalidLine')
+    const lines = []
     for (const line of data.lines ?? []) {
       const item = (order.items as Item[] | undefined)?.find(row => row.id === line?.item)
       if (!item || seen.has(item.id) || !Number.isSafeInteger(line.quantity) || line.quantity < 1 ||
@@ -78,10 +80,18 @@ export function ledger(orders: string, refunds: string, users: string, status: s
       seen.add(item.id)
       if (line.quantity > checked(item.quantity, 'LineOverRefund', 1) - (prior.items.get(item.id)?.refundedQuantity ?? 0)) throw new RefundError('LineOverRefund')
       subtotal += line.amount ?? 0
+      const cleanLine = { ...line }
+      for (const key of ['product', 'variant'] as const) {
+        delete cleanLine[key]
+        const relation = idOf(item[key])
+        if (fields[key] && relation != null) cleanLine[key] = relation
+      }
+      lines.push(cleanLine)
     }
     if (subtotal > data.amount) throw new RefundError('LinesExceedAmount')
     const user = req.user?.collection === users ? req.user : undefined
     const clean = { ...data }
+    if (data.lines != null) clean.lines = lines
     delete clean.restock
     delete clean.restocked
     return { ...clean, currency: order.currency, issuedAt: new Date().toISOString(),

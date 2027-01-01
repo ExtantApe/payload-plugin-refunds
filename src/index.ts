@@ -43,7 +43,9 @@ export function refundsPlugin(options: RefundsPluginOptions = {}): Plugin {
     const collections = config.collections ?? []
     const exists = (slug: string) => collections.some(collection => collection.slug === slug)
     if (!exists(ordersSlug)) return config
-    const { validate, refresh } = ledger(ordersSlug, refundsSlug, usersSlug, refundedStatus)
+    const { validate, refresh } = ledger(ordersSlug, refundsSlug, usersSlug, refundedStatus, {
+      product: exists(productsSlug), variant: exists(variantsSlug),
+    })
     const optional = (name: string, slug: string) => exists(slug) ? [relation(name, slug)] : []
     const locked = { access: { update: deny } }
     const legacy = { admin: { hidden: true, readOnly: true }, access: { create: deny, update: deny } }

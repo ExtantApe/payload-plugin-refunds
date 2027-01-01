@@ -32,6 +32,6 @@ For a 12.50 USD refund, create a record with `{ order: orderID, amount: 1250 }`.
 
 Creating a refund recomputes the order's refunded and refundable amounts and each item's refunded quantity and amount in the same database transaction. Competing writes to one order can raise a transaction conflict. Retry a confirmed aborted transaction as a new request. Rule violations raise a public HTTP 400 `RefundError` with a `code` from the exported `refusalCodes`. Updates and deletes are refused even through the Local API with access overridden.
 
-Run `npm run typecheck` and `npm test` after installing development dependencies. The integration suite starts a MongoDB replica set with `mongodb-memory-server` and needs its MongoDB binary cached or available to download.
+Run `npm run typecheck` and `npm test` after installing development dependencies. The tests run on MongoDB only. Postgres and SQLite are untried. The integration suite starts a MongoDB replica set with `mongodb-memory-server` and needs its MongoDB binary cached or available to download.
 
 MIT © EXTANT APE.
