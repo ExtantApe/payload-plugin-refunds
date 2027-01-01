@@ -34,6 +34,14 @@ beforeAll(async () => {
       refundsPlugin({ ordersSlug: 'archived-sales', usersSlug: 'staff', refundedStatus: '' })],
   })
   payload = await getPayload({ config })
+  const models = (payload.db as unknown as {
+    collections: Record<string, {
+      createCollection: () => Promise<unknown>
+      ensureIndexes: () => Promise<unknown>
+    }>
+  }).collections
+  for (const m of Object.values(models)) await m.createCollection().catch(() => undefined)
+  for (const m of Object.values(models)) await m.ensureIndexes()
 })
 
 afterAll(async () => {
