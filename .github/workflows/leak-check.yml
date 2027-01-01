@@ -20,5 +20,5 @@ jobs:
     runs-on: ubuntu-latest  # github-hosted: needs isolation, outside collaborators may push here
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash scripts/leak-check.sh
