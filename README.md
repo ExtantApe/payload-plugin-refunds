@@ -1,15 +1,18 @@
 # payload-plugin-refunds
 
-refunds for Payload
+Refunds for Payload: a plugin for requesting and recording refunds in a Payload site. Not built yet.
 
-**Status:** early. Nothing has been tested yet; this line says what has and hasn't been tested as work lands.
-
-## What it does
-
-## Install or build
+**Status:** empty scaffold. There is no plugin code and nothing is on npm.
 
 ## Commands
 
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
 ## License
 
-Not decided yet. Private repos carry no license.
+MIT, Copyright (c) 2026 EXTANT APE.
