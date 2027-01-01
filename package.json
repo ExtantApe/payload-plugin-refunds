@@ -2,7 +2,7 @@
   "name": "@extantape/payload-plugin-refunds",
   "version": "0.0.0",
   "private": true,
-  "description": "Refunds for Payload ecommerce stores: the refunds collection, order balance fields and access options.",
+  "description": "Permanent refund records and per-order refund totals for Payload ecommerce stores.",
   "keywords": [
     "payload",
     "payload-plugin",
