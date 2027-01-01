@@ -50,6 +50,7 @@ Update and delete are also refused by hooks, so code that overrides access is re
 ## Rules, checked on create
 
 - The amount is a whole number of at least 1. Fractions are refused, never rounded.
+- Amounts are in the currency's own minor units, as the store's currency configuration defines them. The plugin only adds and compares whole numbers, so it assumes no number of decimals.
 - The order exists, and a given currency matches it.
 - Refunds for an order never add up to more than the order amount, including when two are created at the same moment. One of the two may fail and can be retried.
 - Each line matches an order line, appears once, and never refunds more units than were ordered. Line amounts do not exceed the refund amount.
