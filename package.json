@@ -2,7 +2,7 @@
   "name": "@extantape/payload-plugin-refunds",
   "version": "0.0.0",
   "private": true,
-  "description": "Refunds for Payload: a plugin for requesting and recording refunds in a Payload site. Not built yet.",
+  "description": "Refunds for Payload ecommerce stores: the refunds collection, order balance fields and access options.",
   "keywords": [
     "payload",
     "payload-plugin",
@@ -40,13 +40,22 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "prepack": "npm run build",
     "prepublishOnly": "npm run typecheck && npm test"
   },
   "devDependencies": {
+    "@payloadcms/db-mongodb": "3.97.0",
+    "@payloadcms/graphql": "3.97.0",
+    "@payloadcms/plugin-multi-tenant": "3.97.0",
     "@types/node": "^24.19.2",
+    "graphql": "^16.14.2",
+    "mongodb-memory-server": "^12.0.0",
+    "payload": "3.97.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "payload": "^3.94.2"
   }
 }
