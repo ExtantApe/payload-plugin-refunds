@@ -1,5 +1,5 @@
 import type { Access, CollectionConfig, Field, Plugin, RelationshipField } from 'payload'
-import { immutable } from './ledger.js'
+import { immutable, ledger } from './ledger.js'
 export { RefundError, refusalCodes } from './ledger.js'
 
 export interface RefundsPluginOptions {
@@ -11,6 +11,7 @@ export interface RefundsPluginOptions {
   transactionsSlug?: string
   createAccess?: Access
   readAccess?: Access
+  refundedStatus?: string
 }
 
 const deny = () => false
@@ -38,10 +39,11 @@ function relation(name: string, relationTo: string): RelationshipField {
 export function refundsPlugin(options: RefundsPluginOptions = {}): Plugin {
   return config => {
     const { ordersSlug = 'orders', refundsSlug = 'refunds', usersSlug = 'users', productsSlug = 'products',
-      variantsSlug = 'variants', transactionsSlug = 'transactions' } = options
+      variantsSlug = 'variants', transactionsSlug = 'transactions', refundedStatus = 'refunded' } = options
     const collections = config.collections ?? []
     const exists = (slug: string) => collections.some(collection => collection.slug === slug)
     if (!exists(ordersSlug)) return config
+    const { validate, refresh } = ledger(ordersSlug, refundsSlug, usersSlug, refundedStatus)
     const optional = (name: string, slug: string) => exists(slug) ? [relation(name, slug)] : []
     const locked = { access: { update: deny } }
     const legacy = { admin: { hidden: true, readOnly: true }, access: { create: deny, update: deny } }
@@ -69,7 +71,7 @@ export function refundsPlugin(options: RefundsPluginOptions = {}): Plugin {
       slug: refundsSlug,
       access: { create: options.createAccess ?? deny, read: options.readAccess ?? deny, update: deny, delete: deny },
       fields: fields.map(field => ({ ...locked, ...field })),
-      hooks: { beforeDelete: [immutable] },
+      hooks: { beforeValidate: [validate], beforeDelete: [immutable], afterChange: [refresh] },
     }
     return { ...config, collections: [...collections.map(collection => collection.slug !== ordersSlug ? collection :
       { ...collection, fields: [...extendItems(collection.fields), balance('refundedAmount', true), balance('refundableAmount')] }), refunds] }
