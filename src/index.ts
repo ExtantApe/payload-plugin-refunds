@@ -70,7 +70,7 @@ export function refundsPlugin(options: RefundsPluginOptions = {}): Plugin {
     const refunds: CollectionConfig = {
       slug: refundsSlug,
       access: { create: options.createAccess ?? deny, read: options.readAccess ?? deny, update: deny, delete: deny },
-      fields: fields.map(field => ({ ...locked, ...field })),
+      fields: fields.map(field => ({ ...locked, ...field } as Field)),
       hooks: { beforeValidate: [validate], beforeDelete: [immutable], afterChange: [refresh] },
     }
     return { ...config, collections: [...collections.map(collection => collection.slug !== ordersSlug ? collection :
